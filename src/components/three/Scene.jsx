@@ -17,23 +17,23 @@ function Rig({ children }) {
   return <group ref={group}>{children}</group>
 }
 
+// Perform WebGL check synchronously outside the component
+const checkWebGL = () => {
+  try {
+    const canvas = document.createElement('canvas')
+    return !!(
+      window.WebGLRenderingContext &&
+      (canvas.getContext('webgl') || canvas.getContext('experimental-webgl'))
+    )
+  } catch (e) {
+    return false
+  }
+}
+
+const HAS_WEBGL = typeof window !== 'undefined' ? checkWebGL() : true
+
 export default function Scene() {
-  const [hasWebGL, setHasWebGL] = useState(true)
-
-  useEffect(() => {
-    try {
-      const canvas = document.createElement('canvas')
-      const isSupported = !!(
-        window.WebGLRenderingContext &&
-        (canvas.getContext('webgl') || canvas.getContext('experimental-webgl'))
-      )
-      setHasWebGL(isSupported)
-    } catch (e) {
-      setHasWebGL(false)
-    }
-  }, [])
-
-  if (!hasWebGL) {
+  if (!HAS_WEBGL) {
     return null
   }
 
