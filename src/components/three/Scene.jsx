@@ -1,4 +1,4 @@
-import { Suspense, useRef } from 'react'
+import { Suspense, useRef, useState, useEffect } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Sparkles, Environment, PerspectiveCamera, Float, MeshDistortMaterial } from '@react-three/drei'
 import FeatureOrb from './FeatureOrb.jsx'
@@ -18,6 +18,25 @@ function Rig({ children }) {
 }
 
 export default function Scene() {
+  const [hasWebGL, setHasWebGL] = useState(true)
+
+  useEffect(() => {
+    try {
+      const canvas = document.createElement('canvas')
+      const isSupported = !!(
+        window.WebGLRenderingContext &&
+        (canvas.getContext('webgl') || canvas.getContext('experimental-webgl'))
+      )
+      setHasWebGL(isSupported)
+    } catch (e) {
+      setHasWebGL(false)
+    }
+  }, [])
+
+  if (!hasWebGL) {
+    return null
+  }
+
   return (
     <Canvas
       dpr={[1, 1.6]}

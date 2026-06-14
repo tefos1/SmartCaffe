@@ -1,8 +1,28 @@
+import React from 'react'
 import { motion } from 'motion/react'
 import { ArrowLeft, MessageCircleQuestion, ShieldCheck, Cpu, Gauge, Zap, ShoppingBag, Timer, Sparkles } from 'lucide-react'
 import AuroraBackground from './ui/AuroraBackground.jsx'
 import Scene from './three/Scene.jsx'
 import PhoneMockup from './PhoneMockup.jsx'
+
+class CanvasErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props)
+    this.state = { hasError: false }
+  }
+  static getDerivedStateFromError(error) {
+    return { hasError: true }
+  }
+  componentDidCatch(error, errorInfo) {
+    console.error("ThreeJS Scene crash captured by Error Boundary:", error, errorInfo)
+  }
+  render() {
+    if (this.state.hasError) {
+      return null
+    }
+    return this.props.children
+  }
+}
 
 const trustItems = [
   { icon: Cpu, label: 'مبني بالكامل بالذكاء الاصطناعي' },
@@ -102,7 +122,9 @@ export default function Hero() {
 
           {/* Right: 3D scene + phone */}
           <div className="relative h-[440px] sm:h-[540px] lg:h-[640px]">
-            <Scene />
+            <CanvasErrorBoundary>
+              <Scene />
+            </CanvasErrorBoundary>
 
             {floatingBadges.map(({ label, icon: Icon, iconClass, position, delay }) => (
               <motion.div
